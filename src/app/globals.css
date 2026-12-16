@@ -1,4 +1,9 @@
 :root {
+  --font-cormorant: "Cormorant Garamond Variable";
+  --font-dm-sans: "DM Sans Variable";
+  --font-arabic: "Noto Naskh Arabic Variable";
+  --font-tifinagh: "Noto Sans Tifinagh";
+  --font-rakkas: "Rakkas";
   --cream: #fdfbf7;
   --cream-deep: #f5f0e6;
   --teal: #0d5c75;
@@ -14,7 +19,7 @@
   --font-display: var(--font-cormorant), "Times New Roman", serif;
   --font-arabesque: var(--font-rakkas), "Times New Roman", serif;
   --font-body: var(--font-dm-sans), system-ui, sans-serif;
-  --nav-h: 7.25rem;
+  --nav-h: 5.25rem;
   --max: 72rem;
 }
 

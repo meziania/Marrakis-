@@ -1,47 +1,16 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import {
-  Cormorant_Garamond,
-  DM_Sans,
-  Noto_Naskh_Arabic,
-  Noto_Sans_Tifinagh,
-  Rakkas,
-} from "next/font/google";
+import "@fontsource-variable/cormorant-garamond";
+import "@fontsource-variable/cormorant-garamond/wght-italic.css";
+import "@fontsource-variable/dm-sans";
+import "@fontsource-variable/noto-naskh-arabic";
+import "@fontsource/noto-sans-tifinagh";
+import "@fontsource/rakkas";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { Providers } from "@/components/Providers";
 import { siteConfig } from "@/lib/config";
 import "./globals.css";
-
-const cormorant = Cormorant_Garamond({
-  variable: "--font-cormorant",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-});
-
-const dmSans = DM_Sans({
-  variable: "--font-dm-sans",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-});
-
-const notoArabic = Noto_Naskh_Arabic({
-  variable: "--font-arabic",
-  subsets: ["arabic"],
-  weight: ["500", "600", "700"],
-});
-
-const notoTifinagh = Noto_Sans_Tifinagh({
-  variable: "--font-tifinagh",
-  subsets: ["tifinagh"],
-  weight: ["400"],
-});
-
-const rakkas = Rakkas({
-  variable: "--font-rakkas",
-  subsets: ["latin"],
-  weight: "400",
-});
 
 export const metadata: Metadata = {
   title: {
@@ -60,10 +29,7 @@ export default async function RootLayout({
   const isAdmin = pathname.startsWith("/admin");
 
   return (
-    <html
-      lang="en"
-      className={`${cormorant.variable} ${dmSans.variable} ${notoArabic.variable} ${notoTifinagh.variable} ${rakkas.variable}`}
-    >
+    <html lang="en">
       <body>
         <Providers>
           {isAdmin ? (

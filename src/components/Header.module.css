@@ -181,3 +181,13 @@
     color: var(--teal-deep);
   }
 }
+.inner {width:88%;max-width:100rem}
+.brand {gap:.65rem;font:600 1.45rem var(--font-display);letter-spacing:.12em;color:var(--teal-deep)}
+.clear {background:transparent;backdrop-filter:none;border-color:#fff3}
+.clear :is(.brand,.nav a,.iconLink){color:#fff9ed}
+.clear .menuBtn span {background:#fff9ed}
+.nav {gap:2.3rem}
+.nav a,.iconLink {font-size:.72rem}
+.nav a:hover,.iconLink:hover {text-decoration:underline;text-underline-offset:6px}
+.mobile {position:absolute;inset:100% 0 auto;box-shadow:0 20px 35px #23140418}
+@media(max-width:800px){.iconLink{display:none}.brand{font-size:1.15rem}}

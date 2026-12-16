@@ -52,26 +52,15 @@ export type ClientSummary = Client & {
   pendingCount: number;
 };
 
-const bundledPath = path.join(process.cwd(), "data", "store.json");
+const localPath = path.join(process.cwd(), "data", "store.local.json");
 const remotePath = "marrakisse-store.json";
 
-function useRemoteStore() {
+function hasRemoteStore() {
   return Boolean(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID);
 }
 
-let memory: StoreData | null = null;
-
-function emptyStore(): StoreData {
-  return {
-    products: seedProducts,
-    clients: [],
-    orders: [],
-    settings: {
-      loyaltyMinOrders: 2,
-      loyaltyMinSpend: 300,
-    },
-  };
-}
+// Keep the revision outside the shop data serialized to disk and sent to clients.
+const revisions = new WeakMap<StoreData, string>();
 
 function normalize(parsed: Partial<StoreData> | null | undefined): StoreData {
   return {
@@ -91,29 +80,20 @@ function normalize(parsed: Partial<StoreData> | null | undefined): StoreData {
   };
 }
 
-function readFileStore(file: string): StoreData | null {
-  try {
-    if (!fs.existsSync(file)) return null;
-    return normalize(JSON.parse(fs.readFileSync(file, "utf8")) as StoreData);
-  } catch {
-    return null;
-  }
-}
-
 function loadLocal(): StoreData {
-  return (
-    readFileStore(bundledPath) ??
-    normalize(bundledStore as StoreData) ??
-    emptyStore()
-  );
+  if (!fs.existsSync(localPath)) return normalize(structuredClone(bundledStore) as StoreData);
+  return normalize(JSON.parse(fs.readFileSync(localPath, "utf8")) as StoreData);
 }
 
 async function readRemote(): Promise<StoreData | null> {
   try {
     const result = await get(remotePath, { access: "private", useCache: false });
-    if (!result || result.statusCode !== 200 || !result.stream) return null;
+    if (!result) return null;
+    if (result.statusCode !== 200 || !result.stream) throw new Error("Store unavailable.");
     const text = await new Response(result.stream).text();
-    return normalize(JSON.parse(text) as StoreData);
+    const store = normalize(JSON.parse(text) as StoreData);
+    revisions.set(store, result.blob.etag);
+    return store;
   } catch (error) {
     if (error instanceof BlobNotFoundError) return null;
     throw error;
@@ -121,43 +101,41 @@ async function readRemote(): Promise<StoreData | null> {
 }
 
 async function writeRemote(store: StoreData) {
-  await put(remotePath, JSON.stringify(store), {
+  const revision = revisions.get(store);
+  const saved = await put(remotePath, JSON.stringify(store), {
     access: "private",
     addRandomSuffix: false,
-    allowOverwrite: true,
+    allowOverwrite: Boolean(revision),
+    ifMatch: revision,
     contentType: "application/json",
     cacheControlMaxAge: 60,
   });
+  revisions.set(store, saved.etag);
 }
 
 export async function readStore(): Promise<StoreData> {
-  if (useRemoteStore()) {
+  if (hasRemoteStore()) {
     const remote = await readRemote();
     if (remote) return remote;
-    const seeded = normalize(bundledStore as StoreData);
+    const seeded = normalize(structuredClone(bundledStore) as StoreData);
     await writeRemote(seeded);
     return seeded;
   }
-  if (!memory) memory = loadLocal();
-  return JSON.parse(JSON.stringify(memory)) as StoreData;
+  return loadLocal();
 }
 
 export async function writeStore(store: StoreData) {
-  if (useRemoteStore()) {
+  if (hasRemoteStore()) {
     await writeRemote(store);
     return;
   }
   if (process.env.VERCEL) {
     throw new Error("Order storage is not configured.");
   }
-  memory = store;
-  try {
-    fs.mkdirSync(path.dirname(bundledPath), { recursive: true });
-    fs.writeFileSync(bundledPath, JSON.stringify(store, null, 2));
-  } catch (error) {
-    const code = (error as NodeJS.ErrnoException).code;
-    if (code !== "EROFS" && code !== "EACCES" && code !== "ENOENT") throw error;
-  }
+  fs.mkdirSync(path.dirname(localPath), { recursive: true });
+  const temporary = localPath + "." + crypto.randomUUID();
+  fs.writeFileSync(temporary, JSON.stringify(store, null, 2), { mode: 0o600 });
+  fs.renameSync(temporary, localPath);
 }
 
 export async function getProducts(): Promise<Product[]> {

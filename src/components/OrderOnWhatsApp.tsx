@@ -1,9 +1,10 @@
 "use client";
 
+import { siteConfig } from "@/lib/config";
 import Link from "next/link";
 import { useState } from "react";
 import { formatPrice, type Product } from "@/data/products";
-import { siteConfig } from "@/lib/config";
+
 import styles from "./OrderOnWhatsApp.module.css";
 
 export function OrderOnWhatsApp({ product }: { product: Product }) {
@@ -61,10 +62,13 @@ export function OrderOnWhatsApp({ product }: { product: Product }) {
   }
 
   return (
-    <div className={styles.order}>
+    <form className={styles.order} onSubmit={(event) => {
+      event.preventDefault();
+      if (!sending) void sendOrder();
+    }}>
       <label className={styles.field}>
         Your name
-        <input value={name} onChange={(event) => setName(event.target.value)} required />
+        <input autoComplete="name" minLength={2} maxLength={80} value={name} onChange={(event) => setName(event.target.value)} required />
       </label>
       <label className={styles.field}>
         WhatsApp number
@@ -72,7 +76,7 @@ export function OrderOnWhatsApp({ product }: { product: Product }) {
           value={phone}
           onChange={(event) => setPhone(event.target.value)}
           placeholder="+971..."
-          inputMode="tel"
+          type="tel" autoComplete="tel"
           required
         />
       </label>
@@ -106,14 +110,11 @@ export function OrderOnWhatsApp({ product }: { product: Product }) {
         </button>
         <span className={styles.total}>{formatPrice(product.price * quantity)}</span>
       </div>
-      {error && <p className={styles.error}>{error}</p>}
+      {error && <p role="alert" className={styles.error}>{error}</p>}
       <button
-        type="button"
+        type="submit"
         className="btn btn-whatsapp"
         disabled={sending}
-        onClick={() => {
-          void sendOrder();
-        }}
       >
         {sending ? "Sending…" : "Request the ritual"}
       </button>
@@ -122,6 +123,6 @@ export function OrderOnWhatsApp({ product }: { product: Product }) {
         WhatsApp. <Link href="/loyalty">Find your card</Link> with the same number after the
         purchase is confirmed.
       </p>
-    </div>
+    </form>
   );
 }

@@ -1,134 +1,58 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useEffect, useRef, useState } from "react";
 import { siteConfig } from "@/lib/config";
-import { heroSupport } from "@/lib/collection";
 import styles from "./Hero.module.css";
 
-gsap.registerPlugin(ScrollTrigger);
-
-const trayIngredients = [
-  "Argan",
-  "Aker Fassi rock",
-  "Nila rock",
-  "Sugar scrub",
-  "Argan oil",
-];
-
-export function Hero({ productCount }: { productCount: number }) {
-  const rootRef = useRef<HTMLElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const heroVideoSrc = `${siteConfig.videos.heroBg}?v=img2924`;
+export function Hero({ hasRitual }: { hasRitual: boolean }) {
+  const video = useRef<HTMLVideoElement>(null);
+  const paused = useRef(false);
+  const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-    void video.play().catch(() => {});
-  }, []);
+    const film = video.current!;
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
 
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!root) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-      tl.from("[data-hero-eyebrow]", { y: 24, opacity: 0, duration: 0.8 })
-        .from("[data-hero-brand]", { y: 50, opacity: 0, duration: 1.1 }, "-=0.4")
-        .from("[data-hero-line]", { y: 30, opacity: 0, duration: 0.9 }, "-=0.65")
-        .from("[data-hero-support]", { y: 20, opacity: 0, duration: 0.8 }, "-=0.55")
-        .from(
-          "[data-hero-cta]",
-          { y: 16, opacity: 0, duration: 0.7, stagger: 0.1 },
-          "-=0.45"
-        )
-        .from("[data-hero-tray]", { y: 24, opacity: 0, duration: 0.9 }, "-=0.7")
-        .from(
-          "[data-hero-ingredient]",
-          { y: 10, opacity: 0, duration: 0.45, stagger: 0.08 },
-          "-=0.45"
-        );
-
-      gsap.to("[data-hero-video]", {
-        yPercent: 12,
-        ease: "none",
-        scrollTrigger: {
-          trigger: root,
-          start: "top top",
-          end: "bottom top",
-          scrub: true,
-        },
-      });
-    }, root);
-
-    return () => ctx.revert();
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) film.pause();
+      else if (!motion.matches && !paused.current) void film.play().catch(() => {});
+    });
+    const stop = () => { if (motion.matches) film.pause(); };
+    motion.addEventListener("change", stop);
+    observer.observe(film);
+    return () => {
+      observer.disconnect();
+      motion.removeEventListener("change", stop);
+    };
   }, []);
 
   return (
-    <section ref={rootRef} className={styles.hero}>
-      <div className={styles.videoWrap} data-hero-video aria-hidden>
-        <video
-          ref={videoRef}
-          className={styles.heroVideo}
-          src={heroVideoSrc}
-          muted
-          loop
-          playsInline
-          autoPlay
-          poster="/products/nila-bleu.jpg"
-        />
+    <section className={styles.hero}>
+      <video ref={video} src={siteConfig.videos.heroBg} poster="/videos/hammam.jpg"
+        muted playsInline loop preload="none" aria-hidden="true"
+        onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />
+      <div className={styles.copy}>
+        <p>Moroccan skincare</p>
+        <h1>The art of<br/><em>hammam</em></h1>
+        <div>Discover the clays, oils and botanicals of Morocco’s bathing ritual.</div>
+        <Link href="/shop">Shop the collection <svg width="17" height="17" viewBox="0 0 18 18" aria-hidden>
+          <path d="M3 15 15 3M3 3h12v12" fill="none" stroke="currentColor" strokeWidth="1.5"/>
+        </svg></Link>
       </div>
-      <div className={styles.veil} aria-hidden />
-
-      <div className={styles.content}>
-        <p className={styles.eyebrow} data-hero-eyebrow>
-          Moroccan Hammam Rituals
-        </p>
-        <div className={styles.brandBlock} data-hero-brand>
-          <p className={styles.brandArabic} lang="ar" dir="rtl">
-            {siteConfig.nameArabic}
-          </p>
-          <h1 className={styles.brand}>{siteConfig.name}</h1>
-          <p className={styles.brandAmazigh} lang="zgh">
-            {siteConfig.nameAmazigh}
-          </p>
-        </div>
-        <p className={styles.headline} data-hero-line>
-          {siteConfig.tagline}
-        </p>
-        <p className={styles.support} data-hero-support>
-          {heroSupport(productCount)}
-        </p>
-        <div className={styles.ctas}>
-          <Link href="/shop" className="btn btn-primary" data-hero-cta>
-            Shop the ritual
-          </Link>
-          <Link href="/about" className="btn btn-outline" data-hero-cta>
-            Our story
-          </Link>
-        </div>
+      <div className={styles.foot}>
+        {hasRitual ? <a href="#ritual">↓　 Explore the ritual</a> : <span/>}
+        <button type="button" onClick={() => {
+          const film = video.current!;
+          paused.current = !film.paused;
+          if (paused.current) film.pause();
+          else void film.play().catch(() => {});
+        }} aria-label={playing ? "Pause film" : "Play film"}>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden>
+            <path d={playing ? "M4 2h2v12H4z M10 2h2v12h-2z" : "M4 2l10 6-10 6z"}/>
+          </svg>
+        </button>
       </div>
-
-      <figure className={styles.tray} data-hero-tray>
-        <Image
-          src="/brand/heritage-tray.png"
-          alt="Brass tray holding argan nuts, aker fassi rock, nila rock, sugar scrub, and argan oil"
-          width={1024}
-          height={1024}
-          priority
-        />
-        <figcaption className={styles.legend}>
-          {trayIngredients.map((name) => (
-            <span key={name} data-hero-ingredient>
-              {name}
-            </span>
-          ))}
-        </figcaption>
-      </figure>
     </section>
   );
 }

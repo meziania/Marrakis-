@@ -1,12 +1,13 @@
 "use client";
 
-import Image from "next/image";
+import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { instagramUrl, siteConfig } from "@/lib/config";
 import styles from "./Header.module.css";
 
 export function Header() {
+  const home = usePathname() === "/";
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -19,18 +20,15 @@ export function Header() {
 
   return (
     <header
-      className={`${styles.header} ${scrolled ? styles.headerScrolled : ""}`}
+      className={`${styles.header} ${home && !scrolled && !open ? styles.clear : styles.headerScrolled}`}
     >
       <div className={styles.inner}>
         <Link href="/" className={styles.brand} aria-label={siteConfig.name}>
-          <Image
-            src={siteConfig.logoSrc}
-            alt={siteConfig.name}
-            width={1157}
-            height={1360}
-            className={styles.logo}
-            priority
-          />
+          <svg width="32" height="32" viewBox="-20 -20 40 40" fill="none" stroke="currentColor" aria-hidden>
+            {[0,45,90,135].map(angle => <path key={angle} transform={`rotate(${angle})`} d="M0 -19 L6 -7 L0 19 L-6 7 Z"/>)}
+            <circle r="13" />
+          </svg>
+          {siteConfig.name}
         </Link>
 
         <nav className={styles.nav} aria-label="Primary">

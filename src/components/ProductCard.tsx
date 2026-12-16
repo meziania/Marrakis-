@@ -12,7 +12,6 @@ export function ProductCard({ product }: { product: Product }) {
           alt={product.name}
           fill
           sizes="(max-width: 700px) 100vw, 33vw"
-          style={{ objectFit: "cover" }}
         />
       </div>
       <div className={styles.meta}>
