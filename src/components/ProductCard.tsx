@@ -2,7 +2,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Product } from "@/data/products";
-import { useShop } from "./Storefront";
+import { productText, useShop } from "./Storefront";
 import styles from "./ProductCard.module.css";
 export function ProductCard({ product: p }: { product: Product }) {
   const { quick, copy, money, t, add } = useShop();
@@ -12,7 +12,8 @@ export function ProductCard({ product: p }: { product: Product }) {
       <Link href={"/product/" + p.slug}>
         <div className={styles.media} data-jar={p.id}>
           <Image
-            src={p.image}
+            className={productText[p.id] ? styles.cover : undefined}
+            src={productText[p.id] ? "/ritual/" + p.id + ".webp" : p.image}
             alt={name}
             fill
             sizes="(max-width:900px) 85vw, 30vw"

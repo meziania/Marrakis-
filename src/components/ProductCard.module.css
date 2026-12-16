@@ -8,7 +8,7 @@
   position: relative;
   aspect-ratio: 4 / 5;
   overflow: hidden;
-  background: linear-gradient(145deg,#faf7f0,#ede3d4);
+  background: linear-gradient(145deg, #faf7f0, #ede3d4);
   border-radius: 50% 50% 0 0 / 40% 40% 0 0;
 }
 
@@ -47,4 +47,36 @@
 .price {
   color: var(--muted);
   font-size: 0.95rem;
+}
+.card {
+  height: 100%;
+  grid-template-rows: 1fr auto;
+}
+.media {
+  border-radius: 0;
+  aspect-ratio: 0.91;
+}
+.media img.cover {
+  padding: 0;
+  mix-blend-mode: normal;
+  object-fit: cover;
+}
+.meta {
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+}
+.subtitle {
+  grid-column: 1/-1;
+}
+.meta p:last-child {
+  white-space: nowrap;
+  font-size: 0.9rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .media img {
+    transition: transform 1s cubic-bezier(0.18, 0.72, 0.18, 1);
+  }
+  .card:hover .media img {
+    transform: scale(1.075);
+  }
 }

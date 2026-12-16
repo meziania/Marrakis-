@@ -56,5 +56,26 @@
 }
 
 @media (max-width: 900px) {
-  .grid { grid-template-columns:1fr; }
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+.productsHead h2 {
+  font-size: clamp(2.6rem, 5vw, 5rem);
+  letter-spacing: -0.04em;
+}
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(80vw, 22rem);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+    scrollbar-color: #ac8c58 #efe4cd;
+    padding-bottom: 1.5rem;
+  }
+  .grid > div {
+    scroll-snap-align: start;
+  }
 }

@@ -150,7 +150,7 @@ export function Journal() {
         </Link>
       </section>
       <section className="gallery">
-        <a href={instagramUrl}>Instagram 　@Marrakisse0 ↗</a>
+        <a href={instagramUrl}>Instagram · @Marrakisse0</a>
         <div>
           {["2.6", "4.2", "7.5"].map((n) => (
             <a href={instagramUrl} key={n} aria-label="Instagram">

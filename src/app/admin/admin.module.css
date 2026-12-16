@@ -87,6 +87,7 @@
 }
 
 .main {
+  min-width: 0;
   width: min(100% - 3rem, 72rem);
   margin: 0 auto;
   padding: 2.25rem 0 4rem;

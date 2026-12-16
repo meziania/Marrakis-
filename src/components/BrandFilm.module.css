@@ -66,3 +66,25 @@
     }
   }
 }
+.film {
+  padding-block: clamp(3rem, 8vw, 8rem);
+  background: #efe6d5;
+  color: #173f37;
+  grid-template-columns: 1fr 1.7fr;
+}
+.film p {
+  color: #815121;
+}
+.film h2 {
+  letter-spacing: -0.04em;
+}
+.frame {
+  outline: 1px solid #a07e4b80;
+  outline-offset: 8px;
+}
+@media (max-width: 700px) {
+  .film {
+    grid-template-columns: 1fr;
+    gap: 2.25rem;
+  }
+}

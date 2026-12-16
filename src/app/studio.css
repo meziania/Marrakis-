@@ -298,57 +298,9 @@ details ul {
 .tools button:hover {
   background: #f0d39f;
 }
-.inHero {
-  position: absolute;
-  inset: auto 22% 4% auto;
-  z-index: 3;
-}
-.inHero .tools {
-  margin: 0;
-}
-.inHero:not(.viewing) button {
-  background: #28160c82;
-  color: white;
-  border-color: #fff9;
-}
-.inHero.viewing {
-  width: 40%;
-  right: 6%;
-  bottom: 12%;
-  padding: 2rem 0;
-  background: radial-gradient(#ffedcced, #cab28bfa);
-  border-radius: 50% 50% 0 0/44% 44% 0 0;
-  outline: 1px solid #fff7e5;
-  outline-offset: 6px;
-}
-.inHero.viewing .vessel {
-  height: min(49svh, 32rem);
-}
 .loading {
   color: var(--teal);
   letter-spacing: 0.2em;
-}
-.dust {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
-}
-.dust:before,
-.dust:after {
-  content: "";
-  position: absolute;
-  inset: -25%;
-  background:
-    radial-gradient(circle at 27% 34%, #ffda94ad, transparent 2px) 0 0/187px
-      239px,
-    radial-gradient(circle at 55% 58%, #fff4c778, transparent 1.7px) 0 0/347px
-      183px;
-}
-.dust:after {
-  background: radial-gradient(ellipse closest-side, #ffead826, transparent);
-  filter: blur(15px);
-  left: 40%;
 }
 .story,
 .ingredients,
@@ -473,12 +425,6 @@ details ul {
   font: var(--title);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .dust:before {
-    animation: floatUp 17s linear infinite alternate;
-  }
-  .dust:after {
-    animation: floatUp 7s ease-in-out infinite alternate;
-  }
   .loading {
     animation: pulse 1.2s infinite alternate;
   }
@@ -493,11 +439,6 @@ details ul {
   }
   .heroMagnet {
     transition: translate 0.18s;
-  }
-  @keyframes floatUp {
-    to {
-      transform: translate(4%, -14%) scale(1.1);
-    }
   }
   @keyframes enter {
     from {
@@ -555,17 +496,6 @@ details ul {
   body:has(.detail) .signature {
     padding-bottom: 8rem;
   }
-  .inHero {
-    right: 21%;
-  }
-  .inHero.viewing {
-    width: 88%;
-    bottom: 16%;
-    padding: 1.5rem 0;
-  }
-  .inHero.viewing .vessel {
-    height: 44svh;
-  }
   .tools button {
     font-size: 0.72rem;
     padding: 0.45rem 0.65rem;
@@ -578,11 +508,6 @@ details ul {
   }
 }
 @media (max-width: 520px) {
-  .inHero:not(.viewing) {
-    top: 17%;
-    right: 6%;
-    bottom: auto;
-  }
   .qty button {
     min-width: 28px;
   }
@@ -599,27 +524,11 @@ details ul {
     animation: none !important;
   }
 }
-[dir="rtl"] .inHero:not(.viewing) {
-  left: 20%;
-  right: auto;
-}
-[dir="rtl"] .inHero.viewing {
-  left: 6%;
-  right: auto;
-}
 [dir="rtl"] .site-main h1 {
   line-height: 1.16 !important;
 }
 [dir="rtl"] .site-main .heroMagnet {
   letter-spacing: 0;
-}
-@media (min-width: 701px) {
-  [dir="rtl"] .site-main video:first-child {
-    object-position: 88% center;
-  }
-  [dir="rtl"] .site-main section:has(> .dust):before {
-    transform: scaleX(-1);
-  }
 }
 @media (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .site-main :is(a, button, summary) {
@@ -627,9 +536,6 @@ details ul {
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='12' cy='12' r='10' stroke='%23a47635' fill='%23fff6e5' fill-opacity='.6'/%3E%3Cpath d='M12 5L14 10 19 12 14 14 12 19 10 14 5 12 10 10Z' fill='%23552c15'/%3E%3C/svg%3E")
         12 12,
       pointer;
-  }
-  .dust:after {
-    transform-origin: bottom;
   }
   .vessel img {
     animation: jarIn 0.7s ease-out;
@@ -641,27 +547,6 @@ details ul {
     }
   }
 }
-.site-main section:has(.inHero.viewing) > video {
-  filter: brightness(0.54) blur(4px);
-}
-.site-main section:has(.inHero.viewing) {
-  overflow: hidden;
-}
-@media (max-width: 800px) {
-  .site-main section:has(.inHero.viewing) > .dust + div {
-    visibility: hidden;
-  }
-}
-@media (max-width: 520px) {
-  .inHero:not(.viewing) {
-    inset-block-start: calc(var(--nav-h) + 1rem);
-  }
-}
-@media (min-width: 801px) {
-  .inHero:not(.viewing) {
-    right: 15%;
-  }
-}
 @media (min-width: 801px) and (max-width: 1024px) {
   .detail {
     grid-template-columns: 45% 49%;
@@ -671,19 +556,61 @@ details ul {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .site-main section:has(.dust) video {
-    transition: filter 0.4s;
+}
+html:has([data-ritual]),
+body:has([data-ritual]) {
+  overflow-x: clip;
+  height: auto;
+}
+.site-main [data-intro] video {
+  transform-origin: center 90%;
+}
+.detail .atelier {
+  border-radius: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.detail .atelier .vessel {
+  height: clamp(24rem, 42vw, 37rem);
+}
+.detail .tools {
+  margin: 0;
+  padding: 1rem 0.35rem;
+}
+.detail .atelier:has(.scenePhoto) .tools {
+  position: absolute;
+  bottom: 1%;
+  left: 0;
+  right: 0;
+}
+.vessel img.scenePhoto {
+  object-fit: cover;
+  mix-blend-mode: normal;
+}
+.detail .jarPhoto {
+  height: 85%;
+}
+.detail .atelier .tools button {
+  backdrop-filter: blur(12px);
+}
+.detail h1 {
+  letter-spacing: -0.04em;
+}
+@media (max-width: 800px) {
+  .detail .atelier .vessel {
+    height: min(90vw, 47svh);
   }
-  .site-main section:has(.dust) h1 em {
-    display: inline-block;
-    animation: unveil 1.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vessel img.jarPhoto {
+    animation: floatJar 5s ease-in-out infinite alternate;
   }
-  @keyframes unveil {
+  @keyframes floatJar {
     from {
-      clip-path: inset(-20% 100% -20% 0);
+      translate: 0 -1%;
     }
     to {
-      clip-path: inset(-20% 0 -20% 0);
+      translate: 0 2%;
     }
   }
 }

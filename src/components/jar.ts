@@ -36,7 +36,7 @@ export function renderJar(
   const brass = new THREE.MeshStandardMaterial({
     color: 0xe3b668,
     metalness: 0.89,
-    roughness: 0.29,
+    roughness: 0.22,
   });
   const glass = new THREE.MeshPhysicalMaterial({
     color: 0xfffff8,
@@ -46,9 +46,19 @@ export function renderJar(
     clearcoat: 1,
     depthWrite: false,
   });
+  // Vary the surface relief without downloading remote textures.
+  const grains = new Uint8Array(256 * 256);
+  for (let i = 0; i < grains.length; i++)
+    grains[i] = (Math.imul(i + 37, 2654435761) >>> 16) & 255;
+  const bump = new THREE.DataTexture(grains, 256, 256, THREE.RedFormat);
+  bump.wrapS = bump.wrapT = THREE.RepeatWrapping;
+  bump.repeat.set(4, 2);
+  bump.needsUpdate = true;
   const powder = new THREE.MeshStandardMaterial({
     color: shade,
-    roughness: 0.89,
+    roughness: id === "aker-fassi-nila" ? 0.35 : 0.86,
+    bumpMap: bump,
+    bumpScale: 0.012,
   });
   function shape(
     parent: THREE.Group,
@@ -87,6 +97,10 @@ export function renderJar(
     glass,
     -0.17,
   );
+  const edge = glass.clone();
+  edge.opacity = 0.36;
+  ring(jar, 0.935, 0.046, -0.986, edge);
+  ring(jar, 0.922, 0.058, 0.69, edge);
   ring(jar, 0.91, 0.074, -1.03, glass);
   ring(jar, 0.912, 0.052, 0.73, glass);
   for (let i = 0; i < 3; i++) ring(jar, 0.94, 0.024, 0.77 + i * 0.05, glass);
@@ -111,7 +125,12 @@ export function renderJar(
       r * Math.sin(a),
     );
     point.rotation.set(a, random(), random());
-    point.scale.setScalar(0.025 + random() * 0.044);
+    const radius = 0.031 + random() * 0.037;
+    point.scale.set(
+      radius,
+      id === "ghassoul" ? radius * 0.47 : radius,
+      id === "nila-bleu" ? radius * 1.38 : radius,
+    );
     point.updateMatrix();
     granules.setMatrixAt(i, point.matrix);
     granules.setColorAt(i, color.setScalar(0.46 + random() * 0.82));
@@ -142,7 +161,16 @@ export function renderJar(
     ctx.strokeRect(x - 294, 10, 588, 316);
     ctx.textAlign = "center";
     ctx.fillStyle = "#342719";
-    ctx.font = "40px Georgia,serif";
+    ctx.strokeStyle = "#453627";
+    ctx.lineWidth = 2;
+    ctx.save();
+    ctx.translate(x, 34);
+    for (let i = 0; i < 8; i++) {
+      ctx.rotate(Math.PI / 4);
+      ctx.strokeRect(-8, -15, 16, 30);
+    }
+    ctx.restore();
+    ctx.font = "36px Georgia,serif";
     ctx.fillText("M A R R A K I S S É", x, 91);
     ctx.font = "52px Georgia,serif";
     ctx.fillStyle = "#164d51";
@@ -167,6 +195,15 @@ export function renderJar(
   tube(cap, 0.99, 0.36, 0.965, brass);
   ring(cap, 0.976, 0.024, 0.791, brass);
   ring(cap, 0.971, 0.025, 1.14, brass);
+  ring(cap, 0.886, 0.009, 1.148, brass);
+  ring(cap, 0.86, 0.006, 1.148, brass);
+  const liner = new THREE.MeshStandardMaterial({
+    color: 0x926332,
+    metalness: 0.7,
+    roughness: 0.44,
+  });
+  tube(cap, 0.955, 0.019, 0.78, liner);
+  ring(cap, 0.907, 0.014, 0.77, brass);
   const grooves = new THREE.InstancedMesh(
     new THREE.BoxGeometry(0.013, 0.103, 0.012),
     brass,
@@ -195,8 +232,11 @@ export function renderJar(
     const factor = motion.matches ? 1 : 0.13;
     raise += ((open.current ? 1 : 0) - raise) * factor;
     jar.rotation.y += (angle.current - jar.rotation.y) * factor;
-    cap.position.y = raise * 1.05;
-    cap.rotation.y = raise * 2.6;
+    const lift = Math.max(0, (raise - 0.24) / 0.76);
+    cap.position.y = 0.055 * raise + lift;
+    cap.rotation.z = lift * 0.085;
+    cap.position.x = lift * 0.105;
+    cap.rotation.y = Math.min(1, raise / 0.47) * Math.PI * 1.6;
     jar.position.y = -raise * 0.39;
     camera.position.set(0, 1.3 + raise * 2.8, 6 + raise * 0.6);
     camera.lookAt(0, 0, 0);
@@ -262,6 +302,7 @@ export function renderJar(
         if (obj instanceof THREE.InstancedMesh) obj.dispose();
       }
     });
+    bump.dispose();
     label.dispose();
     env.dispose();
     renderer.dispose();

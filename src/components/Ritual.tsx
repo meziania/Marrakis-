@@ -1,93 +1,177 @@
 "use client";
-
+import { useEffect, useRef, useState } from "react";
 import { Atelier } from "./Atelier";
-import { useShop } from "./Storefront";
 import Link from "next/link";
-import { useState, useRef, useEffect } from "react";
-import { type Product } from "@/data/products";
+import Image from "next/image";
+import type { Product } from "@/data/products";
+import { useShop } from "./Storefront";
 import styles from "./Ritual.module.css";
 
 type Step = { product: Product; verb: string; number: string };
-
 export function Ritual({ steps }: { steps: Step[] }) {
-  const { copy, t, money } = useShop();
-  const [index, select] = useState(0);
+  const { t, money, copy, lang, add } = useShop();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [view, show] = useState(false);
   const section = useRef<HTMLElement>(null);
-  const manual = useRef(false);
+  const gesture = useRef<[number, number] | null>(null);
+  const [index, setIndex] = useState(0);
+  const manual = useRef<number | null>(null);
+  const step = steps[index] ?? steps[0],
+    p = step.product;
+  function choose(i: number) {
+    manual.current = scrollY;
+    setIndex((i + steps.length) % steps.length);
+  }
   useEffect(() => {
-    if (
-      matchMedia("(prefers-reduced-motion:reduce), (max-width:800px)").matches
-    )
-      return;
-    const update = () => {
-      const el = section.current;
+    const root = section.current!;
+    const media = matchMedia(
+      "(min-width:901px) and (min-height:650px) and (prefers-reduced-motion:no-preference)",
+    );
+    let frame = 0;
+    function sync() {
+      frame = 0;
+      if (!media.matches || dialog.current?.open) return;
+      const box = root.getBoundingClientRect();
+      if (box.bottom < 0 || box.top > innerHeight) return;
+      const track = box.height - innerHeight;
+      const progress = Math.min(1, Math.max(0, -box.top / Math.max(track, 1)));
+      root.style.setProperty("--pan", String(progress));
       if (
-        !el ||
-        manual.current ||
-        el.querySelector(".viewing") ||
-        el.contains(document.activeElement)
+        manual.current !== null &&
+        Math.abs(scrollY - manual.current) < innerHeight * 0.32
       )
         return;
-      const { top, height } = el.getBoundingClientRect();
-      if (top > innerHeight || top + height < 0) return;
-      const progress = (innerHeight * 0.68 - top) / height;
-      select(
-        Math.max(
-          0,
-          Math.min(
-            steps.length - 1,
-            Math.floor((progress - 0.42) * steps.length * 1.85),
-          ),
-        ),
-      );
+      manual.current = null;
+      setIndex(Math.min(steps.length - 1, Math.floor(progress * steps.length)));
+    }
+    const update = () => {
+      if (!frame) frame = requestAnimationFrame(sync);
     };
+    update();
     window.addEventListener("scroll", update, { passive: true });
-    return () => window.removeEventListener("scroll", update);
+    window.addEventListener("resize", update);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
   }, [steps.length]);
-  const active = steps[index] ?? steps[0];
-  const { product } = active;
   return (
     <section
       ref={section}
-      id="ritual"
-      className={styles.ritual}
+      className={styles.track}
       data-ritual
-      aria-label="Explore the ritual"
+      id="ritual"
+      aria-label={t("The ritual|Le rituel|الطقوس")}
     >
-      <div className={styles.inner}>
-        <div>
-          <div data-ritual-copy>
-            <p className="eyebrow">{t("The ritual|Le rituel|الطقوس")}</p>
-            <h2>{t("Inside the hammam|Au hammam|داخل الحمّام")}</h2>
-          </div>
-          <div data-steps>
-            {steps.map((step, i) => (
+      <div className={styles.stage} data-scene={p.id}>
+        <div
+          className={styles.landscape}
+          onTouchStart={(e) => {
+            const a = e.touches[0];
+            gesture.current = [a.clientX, a.clientY];
+          }}
+          onTouchEnd={(e) => {
+            if (!gesture.current) return;
+            const a = e.changedTouches[0],
+              dx = a.clientX - gesture.current[0],
+              dy = a.clientY - gesture.current[1];
+            if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy))
+              choose(index + Math.sign(dx) * (lang === "ar" ? 1 : -1));
+            gesture.current = null;
+          }}
+        >
+          {steps.map((s) => (
+            <Image
+              key={s.product.id}
+              fill
+              src={"/ritual/" + s.product.id + ".webp"}
+              alt=""
+              sizes="(max-width:900px) 100vw, 76vw"
+              className={s === step ? styles.active : ""}
+            />
+          ))}
+        </div>
+        <button
+          className={styles.view}
+          onClick={() => {
+            show(true);
+            dialog.current?.showModal();
+          }}
+        >
+          {t("View in 3D|Voir en 3D|عرض ثلاثي الأبعاد")}　360°
+        </button>
+        <dialog
+          className={styles.modal}
+          ref={dialog}
+          data-lenis-prevent
+          onClose={() => show(false)}
+        >
+          <button
+            className={styles.close}
+            aria-label={t("Close|Fermer|إغلاق")}
+            onClick={() => dialog.current?.close()}
+          >
+            ×
+          </button>
+          <h3>{copy(p)[0]}</h3>
+          {view && <Atelier startIn3D product={p} key={p.id} />}
+        </dialog>
+        <div className={styles.content}>
+          <div className={styles.chapters} data-steps>
+            {steps.map((s, i) => (
               <button
-                key={step.product.id}
-                data-step
-                aria-pressed={active === step}
-                onClick={() => {
-                  manual.current = true;
-                  select(i);
-                }}
                 type="button"
+                data-step
+                key={s.product.id}
+                aria-pressed={step === s}
+                onClick={() => choose(i)}
               >
-                <small>{step.number}</small>
-                {t(step.verb)}
-                <span aria-hidden>{step === active ? "✦" : "+"}</span>
+                <bdi>{s.number}</bdi> {t(s.verb)}
               </button>
             ))}
           </div>
-        </div>
-        <div data-arch className={styles.stage} aria-live="polite">
-          <Atelier key={product.id} product={product} />
-          <Link href={`/product/${product.slug}`} key={product.slug}>
-            <h3>{copy(product)[0]}</h3>
-            <p>
-              {t("View product|Voir le produit|اكتشف المنتج")}　·　
-              {money(product.price)}　→
-            </p>
-          </Link>
+          <div key={p.id} className={styles.title}>
+            <p>{copy(p)[1]}</p>
+            <h2>
+              {t(
+                p.id === "ghassoul"
+                  ? "Ghassoul|Ghassoul|الغاسول"
+                  : p.id === "nila-bleu"
+                    ? "Nila Bleu|Nila bleu|النيلة الزرقاء"
+                    : "Aker Fassi & Nila|Aker Fassi et Nila|العكر الفاسي والنيلة",
+              )}
+            </h2>
+            <div>
+              {t(
+                p.id === "ghassoul"
+                  ? "A fine clay that turns silky with warm water.|Une argile fine qui devient soyeuse au contact de l’eau tiède.|طين ناعم يصبح حريرياً مع الماء الدافئ."
+                  : p.id === "nila-bleu"
+                    ? "A pinch of indigo for the final mask of the ritual.|Une pincée d’indigo pour le dernier masque du rituel.|لمسة من النيلة لقناع ختام الحمّام."
+                    : "A rich, grainy scrub for slow circles on damp skin.|Un gommage généreux à masser en cercles sur peau humide.|مقشّر غني للتدليك بحركات دائرية على البشرة المبللة.",
+              )}
+            </div>
+          </div>
+          <div className={styles.actions}>
+            <Link href={"/product/" + p.slug}>
+              {t("Discover|Découvrir|اكتشف")} · {money(p.price)}{" "}
+              <svg
+                aria-hidden="true"
+                width="11"
+                height="11"
+                viewBox="0 0 12 12"
+              >
+                <path
+                  d="M1 11 11 1M2 1h9v9"
+                  fill="none"
+                  stroke="currentColor"
+                />
+              </svg>
+            </Link>
+            <button onClick={() => add([p])}>
+              ＋ {t("Add to bag|Ajouter|أضف للسلة")}
+            </button>
+          </div>
         </div>
       </div>
     </section>

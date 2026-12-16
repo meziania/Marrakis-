@@ -1,43 +1,38 @@
 "use client";
-
 import { useEffect } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-
 gsap.registerPlugin(ScrollTrigger);
 
 export function HomeMotion() {
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const ctx = gsap.context(() => {
-      gsap.from("[data-ritual-copy]", {
-        y: 36,
-        opacity: 0,
-        duration: 0.9,
-        ease: "power3.out",
-        scrollTrigger: { trigger: "[data-ritual]", start: "top 78%" },
+    const media = gsap.matchMedia();
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      gsap.to("[data-portal]", {
+        yPercent: 6,
+        scale: 1.08,
+        ease: "none",
+        scrollTrigger: {
+          trigger: "[data-intro]",
+          start: "top top",
+          end: "bottom top",
+          scrub: true,
+        },
       });
-      gsap.from("[data-step]", {
-        y: 22,
-        opacity: 0,
-        duration: 0.65,
-        stagger: 0.16,
-        ease: "power3.out",
-        scrollTrigger: { trigger: "[data-steps]", start: "top 80%" },
-      });
-      gsap.from("[data-arch]", {
-        y: 48,
-        scale: 0.94,
-        opacity: 0,
-        duration: 1.05,
-        ease: "power3.out",
-        scrollTrigger: { trigger: "[data-arch]", start: "top 82%" },
-      });
+      for (const section of document.querySelectorAll(
+        ".story,.ingredients,.club,.gallery,.builder",
+      )) {
+        gsap.from(section.children, {
+          y: 32,
+          opacity: 0,
+          duration: 0.9,
+          stagger: 0.12,
+          ease: "power3.out",
+          scrollTrigger: { trigger: section, start: "top 90%", once: true },
+        });
+      }
     });
-
-    return () => ctx.revert();
+    return () => media.revert();
   }, []);
-
   return null;
 }
