@@ -19,3 +19,11 @@ Sans stockage distant, les écritures vont dans `data/store.local.json`, ignoré
 5. Avant ouverture publique, valider les informations de confidentialité, les modalités de retour et la protection des consultations de fidélité. La recherche actuelle repose sur le seul numéro de téléphone.
 
 Le stockage distant repose sur un document JSON privé partagé. Une écriture concurrente peut nécessiter une nouvelle tentative. Pour une activité à forte concurrence, prévoir une base transactionnelle.
+
+## Boutique interactive
+
+- Depuis le bouton de langue, choisir français, arabe ou anglais. La langue est mémorisée par cookie. Les coordonnées saisies ne sont pas enregistrées dans le panier local.
+- Les montants en EUR, USD et AED sont indicatifs. Le navigateur demande les taux à ExchangeRate-API uniquement pour ces devises et revient au MAD si les cours sont indisponibles. Le serveur recalcule chaque commande en MAD.
+- Le sélecteur de rituel combine les produits au prix du catalogue. Les commandes groupées ont une ligne par produit dans `items`, une seule confirmation et un seul tampon. Les commandes antérieures restent lisibles.
+- Les trois modèles 3D sont des interprétations des photos de référence. Ils utilisent des matériaux procéduraux et se chargent sur demande. Pour un nouveau produit, fournir les textes traduits dans `productText` et une représentation adaptée avant d'activer sa vue 3D.
+- La galerie utilise des images du film de la marque. Pour publier des avis et comparaisons, remplir `approved` dans `src/app/page.tsx` uniquement après vérification de l'achat et autorisation de publication. Les images avant et après doivent avoir le même cadrage, avec des chemins sous `public`. Ne jamais publier de coordonnées ni de preuves d'achat dans le dépôt.

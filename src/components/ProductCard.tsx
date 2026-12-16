@@ -1,24 +1,35 @@
+"use client";
 import Image from "next/image";
 import Link from "next/link";
-import { formatPrice, type Product } from "@/data/products";
+import type { Product } from "@/data/products";
+import { useShop } from "./Storefront";
 import styles from "./ProductCard.module.css";
-
-export function ProductCard({ product }: { product: Product }) {
+export function ProductCard({ product: p }: { product: Product }) {
+  const { quick, copy, money, t, add } = useShop();
+  const [name, sub] = copy(p);
   return (
-    <Link href={`/product/${product.slug}`} className={styles.card}>
-      <div className={styles.media}>
-        <Image
-          src={product.image}
-          alt={product.name}
-          fill
-          sizes="(max-width: 700px) 100vw, 33vw"
-        />
+    <article className={styles.card}>
+      <Link href={"/product/" + p.slug}>
+        <div className={styles.media} data-jar={p.id}>
+          <Image
+            src={p.image}
+            alt={name}
+            fill
+            sizes="(max-width:900px) 85vw, 30vw"
+          />
+        </div>
+        <div className={styles.meta} style={{ paddingTop: 18 }}>
+          <p className={styles.subtitle}>{sub}</p>
+          <h3 className={styles.name}>{name}</h3>
+          <p>{money(p.price)}</p>
+        </div>
+      </Link>
+      <div className="cardBtns">
+        <button onClick={() => quick(p)}>
+          {t("Quick view|Aperçu|نظرة سريعة")}
+        </button>
+        <button onClick={() => add([p])}>＋ {t("Add|Ajouter|أضف")}</button>
       </div>
-      <div className={styles.meta}>
-        <p className={styles.subtitle}>{product.subtitle}</p>
-        <h3 className={styles.name}>{product.name}</h3>
-        <p className={styles.price}>{formatPrice(product.price)}</p>
-      </div>
-    </Link>
+    </article>
   );
 }

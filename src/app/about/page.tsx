@@ -1,3 +1,4 @@
+import { T } from "@/components/Storefront";
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -7,7 +8,8 @@ import styles from "./page.module.css";
 
 export const metadata: Metadata = {
   title: "About",
-  description: "The story of MARRAKISSE — Moroccan hammam rituals for modern care.",
+  description:
+    "The story of MARRAKISSE — Moroccan hammam rituals for modern care.",
 };
 
 export default function AboutPage() {
@@ -15,20 +17,28 @@ export default function AboutPage() {
     <div className={`container ${styles.page}`}>
       <div className={styles.layout}>
         <Reveal className={styles.copy}>
-          <p className="eyebrow">About</p>
+          <p className="eyebrow">
+            <T>Our story|Notre histoire|قصتنا</T>
+          </p>
           <h1 className="section-title">{siteConfig.name}</h1>
           <p>
-            MARRAKISSE is a Moroccan skincare brand rooted in hammam tradition —
-            mineral clays, herbal infusions, and the iconic beauty of Blue Nila.
+            <T>
+              In a Moroccan hammam, the ritual begins with warmth. Water softens
+              the clay, hands work the scrub, and a little indigo powder colours
+              the bowl.|Au hammam marocain, tout commence par la chaleur. L’eau
+              assouplit l’argile, les mains travaillent le gommage et un peu de
+              poudre indigo colore le bol.|في الحمّام المغربي يبدأ كل شيء بالدفء.
+              يلين الطين بالماء وتوزّع الأيدي المقشّر وتلوّن النيلة الوعاء بالأزرق.
+            </T>
           </p>
           <p>
-            Each formula is designed as part of a ritual: prepare, purify,
-            nourish. We believe a website — like a fragrance or a scrub — should
-            feel like an experience, not a catalogue.
-          </p>
-          <p>
-            Follow our journey on Instagram, or message us on WhatsApp to order
-            your selection.
+            <T>
+              Marrakissé brings these textures home through Aker Fassi, herbal
+              ghassoul and blue nila.|Marrakissé réunit ces textures chez vous
+              avec l’aker fassi, le ghassoul aux plantes et le nila bleu.|تجمع
+              مراكيسه هذه المكوّنات في بيتك من خلال العكر الفاسي والغاسول
+              بالأعشاب والنيلة الزرقاء.
+            </T>
           </p>
           <div className={styles.links}>
             <a
@@ -41,7 +51,7 @@ export default function AboutPage() {
             </a>
             <a
               href={`${whatsappBaseUrl}?text=${encodeURIComponent(
-                "Hello MARRAKISSE!"
+                "Hello MARRAKISSE!",
               )}`}
               target="_blank"
               rel="noopener noreferrer"
@@ -50,7 +60,7 @@ export default function AboutPage() {
               WhatsApp
             </a>
             <Link href="/shop" className="btn btn-outline">
-              Shop
+              <T>Shop|Boutique|المتجر</T>
             </Link>
           </div>
         </Reveal>

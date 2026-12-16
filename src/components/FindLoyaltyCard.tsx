@@ -1,10 +1,12 @@
 "use client";
 
+import { useShop } from "./Storefront";
 import { useState } from "react";
 import { LoyaltyCard, type LoyaltySnapshot } from "@/components/LoyaltyCard";
 import styles from "./FindLoyaltyCard.module.css";
 
 export function FindLoyaltyCard() {
+  const { t, lang } = useShop();
   const [phone, setPhone] = useState("");
   const [loyalty, setLoyalty] = useState<LoyaltySnapshot | null>(null);
   const [message, setMessage] = useState("");
@@ -28,18 +30,18 @@ export function FindLoyaltyCard() {
         loyalty: LoyaltySnapshot | null;
       };
       if (!response.ok || !result.ok) {
-        setMessage(result.error ?? "Could not look up the card.");
+        setMessage("Check the number.|Vérifiez le numéro.|تحقق من الرقم.");
         return;
       }
       if (!result.loyalty) {
         setMessage(
-          "No card yet for this number. It appears after the house confirms your first purchase."
+          "No card yet.|Aucune carte pour ce numéro.|لا توجد بطاقة لهذا الرقم.",
         );
         return;
       }
       setLoyalty(result.loyalty);
     } catch {
-      setMessage("Could not look up the card.");
+      setMessage("Try again.|Réessayez.|حاول مجدداً.");
     } finally {
       setPending(false);
     }
@@ -49,7 +51,7 @@ export function FindLoyaltyCard() {
     <div className={styles.wrap}>
       <form className={styles.form} onSubmit={(event) => void lookup(event)}>
         <label>
-          WhatsApp number
+          WhatsApp
           <input
             value={phone}
             onChange={(event) => setPhone(event.target.value)}
@@ -59,13 +61,13 @@ export function FindLoyaltyCard() {
           />
         </label>
         <button className="btn btn-primary" type="submit" disabled={pending}>
-          {pending ? "Looking…" : "Show my card"}
+          {pending ? "…" : t("Show my card|Voir ma carte|عرض بطاقتي")}
         </button>
       </form>
-      {message && <p className={styles.message}>{message}</p>}
+      {message && <p className={styles.message}>{t(message)}</p>}
       {loyalty && (
         <div className={styles.card}>
-          <LoyaltyCard {...loyalty} />
+          <LoyaltyCard {...loyalty} lang={lang} />
         </div>
       )}
     </div>

@@ -14,7 +14,15 @@ export type Client = {
 
 export type OrderStatus = "new" | "prepared" | "sent";
 
+type Line = {
+  productId: string;
+  name: string;
+  quantity: number;
+  unitPrice: number;
+  total: number;
+};
 export type Order = {
+  items?: Line[];
   id: string;
   clientId: string;
   productId: string;
@@ -56,7 +64,9 @@ const localPath = path.join(process.cwd(), "data", "store.local.json");
 const remotePath = "marrakisse-store.json";
 
 function hasRemoteStore() {
-  return Boolean(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID);
+  return Boolean(
+    process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID,
+  );
 }
 
 // Keep the revision outside the shop data serialized to disk and sent to clients.
@@ -81,15 +91,20 @@ function normalize(parsed: Partial<StoreData> | null | undefined): StoreData {
 }
 
 function loadLocal(): StoreData {
-  if (!fs.existsSync(localPath)) return normalize(structuredClone(bundledStore) as StoreData);
+  if (!fs.existsSync(localPath))
+    return normalize(structuredClone(bundledStore) as StoreData);
   return normalize(JSON.parse(fs.readFileSync(localPath, "utf8")) as StoreData);
 }
 
 async function readRemote(): Promise<StoreData | null> {
   try {
-    const result = await get(remotePath, { access: "private", useCache: false });
+    const result = await get(remotePath, {
+      access: "private",
+      useCache: false,
+    });
     if (!result) return null;
-    if (result.statusCode !== 200 || !result.stream) throw new Error("Store unavailable.");
+    if (result.statusCode !== 200 || !result.stream)
+      throw new Error("Store unavailable.");
     const text = await new Response(result.stream).text();
     const store = normalize(JSON.parse(text) as StoreData);
     revisions.set(store, result.blob.etag);
@@ -146,14 +161,16 @@ export async function getVisibleProducts(): Promise<Product[]> {
   return (await getProducts()).filter((product) => !product.hidden);
 }
 
-export async function getProductFromStore(slug: string): Promise<Product | undefined> {
+export async function getProductFromStore(
+  slug: string,
+): Promise<Product | undefined> {
   return (await getVisibleProducts()).find((product) => product.slug === slug);
 }
 
 export function isLoyal(
   orderCount: number,
   totalSpent: number,
-  settings: Settings
+  settings: Settings,
 ) {
   return (
     orderCount >= settings.loyaltyMinOrders ||
@@ -164,7 +181,9 @@ export function isLoyal(
 export function summarizeClients(store: StoreData): ClientSummary[] {
   return store.clients
     .map((client) => {
-      const orders = store.orders.filter((order) => order.clientId === client.id);
+      const orders = store.orders.filter(
+        (order) => order.clientId === client.id,
+      );
       const confirmed = orders.filter((order) => order.confirmed);
       const totalSpent = confirmed.reduce((sum, order) => sum + order.total, 0);
       const lastOrderAt = orders.reduce<string | null>((latest, order) => {
@@ -191,7 +210,9 @@ export async function getLoyaltyByPhone(phoneInput: string) {
   }
 
   const store = await readStore();
-  const summary = summarizeClients(store).find((client) => client.phone === phone);
+  const summary = summarizeClients(store).find(
+    (client) => client.phone === phone,
+  );
   if (!summary || (summary.orderCount < 1 && summary.pendingCount < 1)) {
     return { error: null, loyalty: null };
   }
@@ -210,7 +231,10 @@ export async function getLoyaltyByPhone(phoneInput: string) {
   };
 }
 
-export async function getAnalytics(period: AnalyticsPeriod = "all", store?: StoreData) {
+export async function getAnalytics(
+  period: AnalyticsPeriod = "all",
+  store?: StoreData,
+) {
   const data = store ?? (await readStore());
   const clients = summarizeClients(data);
   const orders = ordersInPeriod(data.orders, period);
@@ -224,7 +248,11 @@ export async function getAnalytics(period: AnalyticsPeriod = "all", store?: Stor
     loyalCount: clients.filter((client) => client.loyal).length,
     settings: data.settings,
     products: data.products.map((product) => {
-      const productOrders = confirmed.filter((order) => order.productId === product.id);
+      const productOrders = confirmed.flatMap((order) =>
+        (order.items ?? [{ ...order, name: order.productName }]).filter(
+          (line) => line.productId === product.id,
+        ),
+      );
       return {
         id: product.id,
         name: product.name,
@@ -257,10 +285,18 @@ function normalizeStatus(status: string | undefined): OrderStatus {
 function startOfWeek(now: Date) {
   const day = now.getDay();
   const mondayOffset = day === 0 ? 6 : day - 1;
-  return new Date(now.getFullYear(), now.getMonth(), now.getDate() - mondayOffset);
+  return new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() - mondayOffset,
+  );
 }
 
-export function ordersInPeriod(orders: Order[], period: AnalyticsPeriod, now = new Date()) {
+export function ordersInPeriod(
+  orders: Order[],
+  period: AnalyticsPeriod,
+  now = new Date(),
+) {
   if (period === "all") return orders;
   const start =
     period === "month"
@@ -278,23 +314,49 @@ export async function recordOrder(input: {
   phone: string;
   email: string;
   productId: string;
+  items?: { productId: string; quantity: number; unitPrice?: number }[];
   quantity: number;
 }) {
   const name = input.name.trim().slice(0, 80);
-  const phone = digits(input.phone).slice(0, 15);
+  const phone = digits(input.phone);
   const email = input.email.trim().toLowerCase().slice(0, 120);
-  const quantity = Math.max(1, Math.floor(Number(input.quantity) || 1));
 
   if (name.length < 2) throw new Error("Enter your name.");
-  if (phone.length < 8) throw new Error("Enter a valid phone number.");
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("Enter a valid email.");
-  if (quantity > 20) throw new Error("Quantity is too high.");
-  if (!/^[a-z0-9-]{1,80}$/i.test(input.productId)) throw new Error("Product not found.");
-
+  if (phone.length < 8 || phone.length > 15)
+    throw new Error("Enter a valid phone number.");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+    throw new Error("Enter a valid email.");
+  const requested = input.items ?? [
+    { productId: input.productId, quantity: input.quantity },
+  ];
+  if (!Array.isArray(requested) || !requested.length || requested.length > 50)
+    throw new Error("Invalid basket.");
   const store = await readStore();
-  const product = store.products.find((item) => item.id === input.productId);
-  if (!product || product.hidden) throw new Error("Product not found.");
-
+  const seen = new Set<string>();
+  const items = requested.map(({ productId, quantity, unitPrice }) => {
+    const product = store.products.find((p) => p.id === productId && !p.hidden);
+    if (
+      !product ||
+      seen.has(productId) ||
+      !Number.isInteger(quantity) ||
+      quantity < 1 ||
+      quantity > 20
+    )
+      throw new Error("Invalid item.");
+    if (unitPrice !== undefined && product.price !== unitPrice)
+      throw new Error("Price changed.");
+    seen.add(productId);
+    return {
+      productId,
+      quantity,
+      unitPrice: product.price,
+      name: product.name,
+      total: product.price * quantity,
+    };
+  });
+  const first = items[0];
+  const bundle = items.length > 1;
+  const total = items.reduce((sum, line) => sum + line.total, 0);
   let client = store.clients.find((item) => item.phone === phone);
   if (!client) {
     client = {
@@ -313,12 +375,15 @@ export async function recordOrder(input: {
   const order: Order = {
     id: `order-${Date.now()}`,
     clientId: client.id,
-    productId: product.id,
-    productName: product.name,
-    productImage: product.image,
-    quantity,
-    unitPrice: product.price,
-    total: product.price * quantity,
+    items,
+    productId: bundle ? "ritual-set" : first.productId,
+    productName: bundle
+      ? items.map((i) => i.quantity + " × " + i.name).join(" + ")
+      : first.name,
+    productImage: store.products.find((p) => p.id === first.productId)!.image,
+    quantity: bundle ? 1 : first.quantity,
+    unitPrice: bundle ? total : first.unitPrice,
+    total,
     createdAt: new Date().toISOString(),
     status: "new",
     email,
@@ -396,7 +461,8 @@ export async function updateProduct(id: string, patch: Partial<Product>) {
   const product = store.products.find((item) => item.id === id);
   if (!product) throw new Error("Product not found.");
 
-  if (patch.name !== undefined) product.name = patch.name.trim() || product.name;
+  if (patch.name !== undefined)
+    product.name = patch.name.trim() || product.name;
   if (patch.arabicName !== undefined) {
     product.arabicName = patch.arabicName.trim() || undefined;
   }

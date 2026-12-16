@@ -1,5 +1,6 @@
 "use client";
 
+import { useShop } from "./Storefront";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -7,6 +8,7 @@ import { instagramUrl, siteConfig } from "@/lib/config";
 import styles from "./Header.module.css";
 
 export function Header() {
+  const { t, show, count, lang, currency } = useShop();
   const home = usePathname() === "/";
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -23,30 +25,69 @@ export function Header() {
       className={`${styles.header} ${home && !scrolled && !open ? styles.clear : styles.headerScrolled}`}
     >
       <div className={styles.inner}>
-        <Link href="/" className={styles.brand} aria-label={siteConfig.name}>
-          <svg width="32" height="32" viewBox="-20 -20 40 40" fill="none" stroke="currentColor" aria-hidden>
-            {[0,45,90,135].map(angle => <path key={angle} transform={`rotate(${angle})`} d="M0 -19 L6 -7 L0 19 L-6 7 Z"/>)}
+        <Link
+          href="/"
+          onClick={() => setOpen(false)}
+          className={styles.brand}
+          aria-label={siteConfig.name}
+        >
+          <svg
+            width="32"
+            height="32"
+            viewBox="-20 -20 40 40"
+            fill="none"
+            stroke="currentColor"
+            aria-hidden
+          >
+            {[0, 45, 90, 135].map((angle) => (
+              <path
+                key={angle}
+                transform={`rotate(${angle})`}
+                d="M0 -19 L6 -7 L0 19 L-6 7 Z"
+              />
+            ))}
             <circle r="13" />
           </svg>
-          {siteConfig.name}
+          <bdi>{siteConfig.name}</bdi>
         </Link>
 
         <nav className={styles.nav} aria-label="Primary">
-          <Link href="/shop">Shop</Link>
-          <Link href="/loyalty">Loyalty</Link>
-          <Link href="/about">About</Link>
+          <Link href="/shop">{t("Shop|Boutique|المتجر")}</Link>
+          <Link href="/loyalty">{t("Loyalty|Fidélité|الوفاء")}</Link>
+          <Link href="/about">{t("About|Maison|قصتنا")}</Link>
         </nav>
 
         <div className={styles.actions}>
-          <a
-            href={instagramUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.iconLink}
-            aria-label="Instagram"
+          <button
+            className="lang"
+            onClick={() => {
+              setOpen(false);
+              show("settings");
+            }}
           >
-            Instagram
-          </a>
+            {lang.toUpperCase()} <span>· {currency}</span>
+          </button>
+          <button
+            className="basket"
+            aria-label={t("Bag|Panier|السلة") + " " + count}
+            onClick={() => {
+              setOpen(false);
+              show("bag");
+            }}
+          >
+            <svg
+              width="23"
+              height="25"
+              viewBox="0 0 24 26"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.4"
+              aria-hidden
+            >
+              <path d="M4 8h16l2 16H2zM8 10V6a4 4 0 018 0v4" />
+            </svg>
+            {count}
+          </button>
           <button
             type="button"
             className={`${styles.menuBtn} ${open ? styles.menuBtnOpen : ""}`}
@@ -64,13 +105,13 @@ export function Header() {
       {open && (
         <div className={styles.mobile}>
           <Link href="/shop" onClick={() => setOpen(false)}>
-            Shop
+            {t("Shop|Boutique|المتجر")}
           </Link>
           <Link href="/loyalty" onClick={() => setOpen(false)}>
-            Loyalty
+            {t("Loyalty|Fidélité|الوفاء")}
           </Link>
           <Link href="/about" onClick={() => setOpen(false)}>
-            About
+            {t("About|Maison|قصتنا")}
           </Link>
           <a
             href={instagramUrl}

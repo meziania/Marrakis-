@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { T } from "./Storefront";
 import { siteConfig } from "@/lib/config";
 import styles from "./BrandFilm.module.css";
 
@@ -18,12 +19,28 @@ export function BrandFilm() {
   return (
     <section className={styles.film} aria-label="Brand film">
       <div>
-        <p className="eyebrow">The collection on film</p>
-        <h2>Clay, petals &amp; blue nila</h2>
+        <p className="eyebrow">
+          <T>The collection on film|La collection en images|المجموعة في فيلم</T>
+        </p>
+        <h2>
+          <T>
+            Clay, petals &amp; blue nila|Argile, pétales et nila|الطين والبتلات
+            والنيلة
+          </T>
+        </h2>
       </div>
-      <video ref={videoRef} controls playsInline muted preload="none"
+      <video
+        ref={videoRef}
+        controls
+        playsInline
+        muted
+        preload="none"
         aria-label="The three Marrakissé jars on a rotating stone plinth"
-        poster="/videos/collection.jpg" src={siteConfig.videos.ritualFilm} />
+        poster="/videos/collection.jpg"
+      >
+        <source media="(max-width:700px)" src="/videos/ritual-film-small.mp4" />
+        <source src={siteConfig.videos.ritualFilm} />
+      </video>
     </section>
   );
 }

@@ -8,10 +8,13 @@
   background: color-mix(in srgb, var(--cream) 88%, transparent);
   backdrop-filter: blur(14px);
   border-bottom: 1px solid transparent;
-  transition: border-color 0.3s ease, background 0.3s ease;
+  transition:
+    border-color 0.3s ease,
+    background 0.3s ease;
 }
 
 .headerScrolled {
+  color: var(--teal);
   border-bottom-color: var(--border);
   background: color-mix(in srgb, var(--cream) 94%, transparent);
 }
@@ -113,7 +116,10 @@
   right: 0;
   height: 1px;
   background: var(--charcoal);
-  transition: transform 0.25s ease, top 0.25s ease, opacity 0.25s ease;
+  transition:
+    transform 0.25s ease,
+    top 0.25s ease,
+    opacity 0.25s ease;
 }
 
 .menuBtn span:nth-child(1) {
@@ -181,13 +187,90 @@
     color: var(--teal-deep);
   }
 }
-.inner {width:88%;max-width:100rem}
-.brand {gap:.65rem;font:600 1.45rem var(--font-display);letter-spacing:.12em;color:var(--teal-deep)}
-.clear {background:transparent;backdrop-filter:none;border-color:#fff3}
-.clear :is(.brand,.nav a,.iconLink){color:#fff9ed}
-.clear .menuBtn span {background:#fff9ed}
-.nav {gap:2.3rem}
-.nav a,.iconLink {font-size:.72rem}
-.nav a:hover,.iconLink:hover {text-decoration:underline;text-underline-offset:6px}
-.mobile {position:absolute;inset:100% 0 auto;box-shadow:0 20px 35px #23140418}
-@media(max-width:800px){.iconLink{display:none}.brand{font-size:1.15rem}}
+.inner {
+  width: 88%;
+  max-width: 100rem;
+}
+.brand {
+  gap: 0.65rem;
+  font: 600 1.45rem var(--font-display);
+  letter-spacing: 0.12em;
+  color: var(--teal-deep);
+}
+.clear {
+  color: #fff9ed;
+  background: transparent;
+  backdrop-filter: none;
+  border-color: #fff3;
+}
+.clear :is(.brand, .nav a, .iconLink) {
+  color: #fff9ed;
+}
+.clear .menuBtn span {
+  background: #fff9ed;
+}
+.nav {
+  gap: 2.3rem;
+}
+.nav a,
+.iconLink {
+  font-size: 0.72rem;
+}
+.nav a:hover,
+.iconLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+.mobile {
+  position: absolute;
+  inset: 100% 0 auto;
+  box-shadow: 0 20px 35px #23140418;
+}
+@media (max-width: 800px) {
+  .iconLink {
+    display: none;
+  }
+  .brand {
+    font-size: 1.15rem;
+  }
+}
+
+.brand bdi {
+  font-weight: 500;
+}
+@media (max-width: 950px) {
+  .nav {
+    gap: 1rem;
+  }
+  .inner {
+    width: 94%;
+  }
+  .actions {
+    gap: 0.7rem;
+  }
+}
+@media (max-width: 550px) {
+  .brand {
+    font-size: 1rem;
+    gap: 0.3rem;
+    letter-spacing: 0.07em;
+  }
+  .brand svg {
+    width: 23px;
+  }
+  .inner {
+    gap: 0.35rem;
+  }
+  .menuBtn {
+    width: 1.4rem;
+    height: 1.1rem;
+  }
+}
+@media (max-width: 360px) {
+  .brand svg {
+    display: none;
+  }
+  .actions {
+    gap: 0.35rem;
+  }
+}
